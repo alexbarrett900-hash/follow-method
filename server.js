@@ -246,10 +246,10 @@ app.get('/dashboard', async (req, res) => {
   }
 });
 
-// main page — spark redirect
+// main page — spark redirect (or dashboard if no ?k= tag)
 app.get('/', (req, res) => {
-  const tag = req.query.k || '';
-  res.send(sparkPage(tag));
+  if (!req.query.k) return res.redirect('/dashboard');
+  res.send(sparkPage(req.query.k));
 });
 
 // health check
