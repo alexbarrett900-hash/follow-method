@@ -27,9 +27,10 @@ async function initDB() {
 
 // --- SPARK PAGE (same as your working Cloudflare one) ---
 function sparkPage(tag) {
+  const destBase = process.env.DEST_URL || 'https://example.com';
   const fanvueUrl = tag
-    ? `https://www.fanvue.com/crystal_dogs?ref=${encodeURIComponent(tag)}`
-    : 'https://www.fanvue.com/crystal_dogs';
+    ? `${destBase}?ref=${encodeURIComponent(tag)}`
+    : destBase;
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -70,7 +71,7 @@ body{background:#000;display:flex;align-items:center;justify-content:center;min-
     e.preventDefault();
     fetch('/t', {method:'POST', headers:{'Content-Type':'application/json'},
       body: JSON.stringify({a:'telegram', k:tag, d:location.hostname})}).catch(function(){});
-    window.location.href = 'https://t.me/+YOUR_TELEGRAM_LINK';
+    window.location.href = '${process.env.TELEGRAM_URL || '#'}';
   });
 
   // countdown -> fanvue
