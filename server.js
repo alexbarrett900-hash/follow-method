@@ -250,9 +250,9 @@ app.get('/dashboard', async (req, res) => {
 app.get('/:short', (req, res, next) => {
   const s = req.params.short.toLowerCase();
   const map = {
-    i1:'isp1',i2:'isp2',i3:'isp3',i4:'isp4',i5:'isp5',
-    m1:'mobile1',m2:'mobile2',m3:'mobile3',m4:'mobile4',m5:'mobile5',
-    b1:'mob1',b2:'mob2',b3:'mob3'
+    a:'isp1',b:'isp2',c:'isp3',d:'isp4',e:'isp5',
+    f:'mobile1',g:'mobile2',h:'mobile3',i:'mobile4',j:'mobile5',
+    k:'mob1',l:'mob2',n:'mob3'
   };
   if (map[s]) return res.send(sparkPage(map[s]));
   next();
