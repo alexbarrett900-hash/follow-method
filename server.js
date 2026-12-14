@@ -37,57 +37,39 @@ function sparkPage(tag) {
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="refresh" content="8;url=${fanvueUrl}">
 <title>hey</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box}
 body{background:#000;display:flex;align-items:center;justify-content:center;min-height:100vh;font-family:system-ui,sans-serif;overflow:hidden}
-.wrap{position:relative;width:100%;max-width:430px;text-align:center}
-.wrap img{width:100%;border-radius:12px}
-.msg{color:#fff;font-size:1.1rem;margin-top:14px;opacity:0;animation:fadeIn .6s .3s forwards}
-.btn{display:inline-block;margin-top:18px;padding:12px 32px;background:#0088cc;color:#fff;text-decoration:none;border-radius:28px;font-weight:600;font-size:1rem;opacity:0;animation:fadeIn .6s .6s forwards}
+.wrap{position:relative;width:100%;max-width:430px;text-align:center;padding:20px}
+.msg{color:#fff;font-size:1.3rem;margin-top:14px}
+.btn{display:inline-block;margin-top:22px;padding:14px 36px;background:#0088cc;color:#fff;text-decoration:none;border-radius:28px;font-weight:600;font-size:1rem}
 .btn:hover{background:#006fa3}
-.cd{color:#888;font-size:.85rem;margin-top:12px;opacity:0;animation:fadeIn .6s .9s forwards}
-@keyframes fadeIn{to{opacity:1}}
+.cd{color:#888;font-size:.85rem;margin-top:14px}
 </style>
 </head>
 <body>
 <div class="wrap">
-<img src="/spark.jpg" alt="">
 <div class="msg">hey, you made it &#x1F495;</div>
-<a class="btn" id="tg" href="#">join my telegram</a>
-<div class="cd" id="cd"></div>
+<a class="btn" href="${process.env.TELEGRAM_URL || '#'}" id="tg">join my telegram</a>
+<div class="cd" id="cd">7s</div>
 </div>
 <script>
 (function(){
-  var tag = new URLSearchParams(location.search).get('k') || '';
-  var fanvue = '${fanvueUrl}';
-
-  // log landing
-  fetch('/t', {method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({a:'land', k:tag, d:location.hostname})}).catch(function(){});
-
-  // telegram click
-  document.getElementById('tg').addEventListener('click', function(e){
-    e.preventDefault();
-    fetch('/t', {method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({a:'telegram', k:tag, d:location.hostname})}).catch(function(){});
-    window.location.href = '${process.env.TELEGRAM_URL || '#'}';
+  var tag='${tag||''}',d=location.hostname;
+  navigator.sendBeacon('/t',JSON.stringify({a:'land',k:tag,d:d}));
+  document.getElementById('tg').addEventListener('click',function(){
+    navigator.sendBeacon('/t',JSON.stringify({a:'telegram',k:tag,d:d}));
   });
-
-  // countdown -> fanvue
-  var s = 7;
-  var cd = document.getElementById('cd');
-  cd.textContent = s + 's';
-  var iv = setInterval(function(){
-    s--;
-    cd.textContent = s + 's';
-    if(s <= 0){
-      clearInterval(iv);
-      fetch('/t', {method:'POST', headers:{'Content-Type':'application/json'},
-        body: JSON.stringify({a:'fanvue', k:tag, d:location.hostname})}).catch(function(){});
-      window.location.href = fanvue;
+  var s=7,cd=document.getElementById('cd');
+  var iv=setInterval(function(){
+    s--;cd.textContent=s+'s';
+    if(s<=0){clearInterval(iv);
+      navigator.sendBeacon('/t',JSON.stringify({a:'fanvue',k:tag,d:d}));
+      location.href='${fanvueUrl}';
     }
-  }, 1000);
+  },1000);
 })();
 </script>
 </body>
