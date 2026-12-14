@@ -174,9 +174,14 @@ function esc(s) {
 // --- ROUTES ---
 app.use(express.json());
 
-// serve spark image
+// serve spark image (graceful if missing)
 app.get('/spark.jpg', (req, res) => {
-  res.sendFile(__dirname + '/spark.jpg');
+  const fs = require('fs');
+  const path = __dirname + '/spark.jpg';
+  if (fs.existsSync(path)) return res.sendFile(path);
+  // return a tiny transparent 1x1 PNG so the page doesn't break
+  const pixel = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAAC0lEQVQI12NgAAIABQABNjN9GQAAAAlwSFlzAAAWJQAAFiUBSVIk8AAAAA0lEQVQI12P4z8BQDwAEgAF/QualzQAAAABJRU5ErkJggg==','base64');
+  res.set('Content-Type','image/png').send(pixel);
 });
 
 // tracking pixel endpoint
