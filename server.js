@@ -155,6 +155,7 @@ function esc(s) {
 
 // --- ROUTES ---
 app.use(express.json());
+app.use(express.text({ type: 'text/plain' }));
 
 // serve spark image (graceful if missing)
 app.get('/spark.jpg', (req, res) => {
@@ -169,7 +170,9 @@ app.get('/spark.jpg', (req, res) => {
 // tracking pixel endpoint
 app.post('/t', async (req, res) => {
   try {
-    const { a, k, d } = req.body || {};
+    let body = req.body || {};
+    if (typeof body === 'string') { try { body = JSON.parse(body); } catch (e) { body = {}; } }
+    const { a, k, d } = body;
     const action = ['land','telegram','fanvue'].includes(a) ? a : 'land';
     const tag = String(k || '').slice(0, 50);
     const domain = String(d || '').slice(0, 100);
@@ -237,9 +240,9 @@ app.get('/dashboard', async (req, res) => {
 app.get('/:short', (req, res, next) => {
   const s = req.params.short.toLowerCase();
   const map = {
-    a:'isp1',b:'isp2',c:'isp3',d:'isp4',e:'isp5',
-    f:'mobile1',g:'mobile2',h:'mobile3',i:'mobile4',j:'mobile5',
-    k:'mob1',l:'mob2',n:'mob3'
+    a:'isp1',b:'isp4',c:'isp5',d:'mobile1',
+    e:'isp2',f:'isp3',j:'mobile2',k:'mobile3',l:'mobile4',m:'mobile5',
+    n:'mob1',g:'mob2',h:'mob3'
   };
   if (map[s]) return res.send(sparkPage(map[s]));
   next();
